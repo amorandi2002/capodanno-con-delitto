@@ -11,11 +11,11 @@ const RUOTA = [
   { "titolo": "Ritratto", "descrizione": "Ricevi un ritratto del serial killer." },
   { "titolo": "Malus: -20", "descrizione": "Perdi 20 monete." },
   { "titolo": "+30", "descrizione": "Vinci 30 monete." },
-  { "titolo": "Ruba un indizio", "descrizione": "Ruba un indizio a un giocatore avversario." },
+  { "titolo": "Ruba un indizio", "descrizione": "Ruba un indizio da 15 o 25 monete a un giocatore avversario." },
   { "titolo": "+15", "descrizione": "Ti rimborsa il giro." },
   { "titolo": "Doppio indizio", "descrizione": "Leggi due indizi, uno vero e uno falso. Ne tieni uno e l'altro lo dai a un giocatore a scelta." },
   { "titolo": "+1 posizione", "descrizione": "Nella prossima sfida sali di una posizione in classifica." },
   { "titolo": "Malus: -20", "descrizione": "Perdi 20 monete." },
-  { "titolo": "Indizio", "descrizione": "Un indizio gratis su un oggetto." },
+  { "titolo": "Indizio", "descrizione": "Ricevi gratis un indizio da 25 monete su un oggetto." },
   { "titolo": "Bonus ×2", "descrizione": "Alla prossima vittoria il tuo premio viene raddoppiato." }
 ];
