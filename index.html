@@ -122,12 +122,6 @@ h2 { font-size: clamp(34px, 5vw, 72px); }
 #dettaglio p { max-width: 34em; margin: .8em auto; line-height: 1.5; }
 .big { font-size: 2em; color: var(--red-text); font-weight: bold; text-shadow: 0 0 8px #000; }
 .sheet .big { color: var(--black); text-shadow: none; }
-#d-avail { font-weight: bold; }
-.stamp { display: inline-block; padding: 0 .4em; margin-bottom: .4em; color: #8a0f16; border: 5px double #8a0f16;
-  font-family: var(--sign); font-size: 2em; text-transform: uppercase; letter-spacing: .1em; transform: rotate(-5deg); }
-#d-sell { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }
-#d-sell[hidden] { display: none; }
-.sheet .btn:disabled { opacity: 1; color: #3f3a3a; background: #bcb8ae; box-shadow: none; }
 
 /* Wheel screen */
 /* The rotated wheel's square corners would otherwise make the page scroll */
@@ -284,11 +278,6 @@ h2 { font-size: clamp(34px, 5vw, 72px); }
   <h2 id="d-name"></h2>
   <p class="big" id="d-price"></p>
   <p id="d-effect"></p>
-  <p id="d-avail" aria-live="polite"></p>
-  <div id="d-sell">
-    <button class="btn" type="button" id="sell">Segna come venduto</button>
-    <button class="btn" type="button" id="undo">Annulla</button>
-  </div>
   </div>
 </section>
 
@@ -331,11 +320,10 @@ h2 { font-size: clamp(34px, 5vw, 72px); }
 // ---------- DATA: edit here before the evening (wheel slices are in dati/ruota.js) ----------
 const DATA = {
   items: {
-    // stock: null means unlimited
-    gruppo: { name: "Seduta di gruppo", price: 60, stock: null, group: "ouija",
-      effect: "Il fantasma risponde a 3 domande sì/no del compratore, davanti a tutti. Si può comprare in colletta." },
-    singola: { name: "Seduta singola", price: 100, stock: 1, group: "ouija", note: "Una per serata, dal round 4.",
-      effect: "Il fantasma risponde a 3 domande sì/no, solo al compratore." }
+    gruppo: { name: "Seduta di gruppo", price: 60, group: "ouija",
+      effect: "Il fantasma risponde a una sola domanda sì/no del compratore, davanti a tutti. Si può comprare in colletta." },
+    singola: { name: "Seduta singola", price: 100, group: "ouija",
+      effect: "Il fantasma risponde a una sola domanda sì/no, solo al compratore." }
   },
   chatPrice: 35,
   wheelPrice: 15};
@@ -344,13 +332,10 @@ const DATA = {
 const BACKGROUNDS = { ouija: "tavola ouija", indizi: "indizi", indizio: "indizi", chat: "indizi",
   ruota: "ruota della fortuna", squadre: "selezione squadre" };
 
-const STORE_KEY = "capodanno-venduti";
 const wheel = document.getElementById("wheel");const spinButton = document.getElementById("spin");
 const result = document.getElementById("result");
 const board = document.querySelector(".board");
 const planchette = document.getElementById("planchette");
-let sold = loadSold();
-let currentId = null;   // item shown in the detail screen
 let rotation = 0;       // total wheel rotation in degrees, only ever grows
 let spinning = false;
 let spinTimer = 0;
@@ -421,45 +406,6 @@ function selfCheck() {
 }
 
 /*
-Read the sold counts from localStorage, ignoring missing or invalid data.
-
-return: Object mapping limited item ids to the number sold.
-*/
-function loadSold() {
-  let saved = null;
-  try {
-    saved = JSON.parse(localStorage.getItem(STORE_KEY));
-  } catch (error) {
-    console.warn("Saved data not readable", error);
-  }
-  const counts = {};
-  for (const id in DATA.items) {
-    const stock = DATA.items[id].stock;
-    if (stock === null) continue;
-    const n = saved && saved[id];
-    counts[id] = Number.isInteger(n) && n > 0 ? Math.min(n, stock) : 0;
-  }
-  return counts;
-}
-
-/*
-Add or remove one sale of the item on screen and save it.
-
-param step: +1 to sell, -1 to undo.
-return: Nothing.
-*/
-function changeSold(step) {
-  const item = DATA.items[currentId];
-  sold[currentId] = Math.max(0, Math.min(item.stock, sold[currentId] + step));
-  try {
-    localStorage.setItem(STORE_KEY, JSON.stringify(sold));
-  } catch (error) {
-    console.warn("Cannot save, counts are kept until reload", error);
-  }
-  showItem(currentId);
-}
-
-/*
 Fill the detail screen with one item.
 
 param id: Key of the item in DATA.items.
@@ -467,24 +413,10 @@ return: Nothing.
 */
 function showItem(id) {
   const item = DATA.items[id];
-  currentId = id;
   document.getElementById("d-back").href = "#" + item.group;
   document.getElementById("d-name").textContent = item.name;
   document.getElementById("d-price").textContent = item.price + " monete";
   document.getElementById("d-effect").textContent = item.effect;
-  let text = "Disponibilità: Illimitato";
-  if (item.stock !== null) {
-    const left = item.stock - sold[id];
-    text = left > 0 ? "Disponibili: " + left + " di " + item.stock : "Esaurito";
-    document.getElementById("sell").disabled = left <= 0;
-    document.getElementById("undo").disabled = sold[id] === 0;
-  }
-  const note = item.note || "";
-  const word = document.createElement("span");
-  word.textContent = text;
-  word.className = text === "Esaurito" ? "stamp" : "";
-  document.getElementById("d-avail").replaceChildren(word, document.createElement("br"), note);
-  document.getElementById("d-sell").hidden = item.stock === null;
 }
 
 /*
@@ -1371,24 +1303,6 @@ function spin() {
   }
   spinTimer = setTimeout(finish, duration + 100);
 }
-/*
-Handle the "sold" button.
-
-return: Nothing.
-*/
-function sellOne() {
-  changeSold(1);
-}
-
-/*
-Handle the "undo" button.
-
-return: Nothing.
-*/
-function undoOne() {
-  changeSold(-1);
-}
-
 // ---------- Ouija wood: painted per pixel, the board once per size ----------
 
 /*
@@ -2533,8 +2447,7 @@ function drawTapes() {
 
 buildChats();
 setupBoard();
-document.documentElement.style.setProperty("--smear", paintSmear(260, 90));document.getElementById("sell").addEventListener("click", sellOne);
-document.getElementById("undo").addEventListener("click", undoOne);
+document.documentElement.style.setProperty("--smear", paintSmear(260, 90));
 spinButton.addEventListener("click", spin);
 // Capture phase: the audio must be awake before the wheel's own click handler runs
 document.addEventListener("click", soundOnClick, true);
