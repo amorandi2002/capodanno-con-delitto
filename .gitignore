@@ -1,0 +1,3 @@
+# Game secrets and notes: every .md stays on this computer, except the README
+*.md
+!README.md
