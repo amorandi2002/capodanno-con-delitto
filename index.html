@@ -67,7 +67,8 @@ h2 { font-size: clamp(34px, 5vw, 72px); }
 .tape { display: block; width: calc(100% + 32px); height: clamp(84px, 9vw, 124px); margin: 0 -16px; }
 .tape.top { margin-top: 26px; }
 
-/* Shop menus: stained case-file labels */
+/* Shop menus: stained case-file labels, three in a row on the TV */
+.menu.evidence { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
 .evidence .btn { color: var(--black); background: var(--evidence); border: 1px solid var(--black);
   border-top: 8px solid var(--deep); }
 .evidence .btn:hover:not(:disabled) { background-color: #e2dfd6; border-color: var(--blood); }
@@ -248,6 +249,7 @@ h2 { font-size: clamp(34px, 5vw, 72px); }
   <nav class="menu evidence">
     <a class="btn" href="#indizio">Indizio</a>
     <a class="btn" href="#chat">Screenshot chat</a>
+    <a class="btn" href="#ruba">Ruba un indizio</a>
   </nav>
 </section>
 
@@ -259,6 +261,18 @@ h2 { font-size: clamp(34px, 5vw, 72px); }
     <li><strong>25 monete</strong>Un indizio un po' più specifico</li>
     <li><strong>40 monete</strong>Un indizio molto specifico</li>
   </ul>
+</section>
+
+<section id="ruba">
+  <a class="btn back" href="#indizi">Indietro</a>
+  <h2>Ruba un indizio</h2>
+  <p>Scegli un altro giocatore e il livello dell'indizio da rubare.</p>
+  <ul class="list clues evidence">
+    <li><strong>25 monete</strong>Rubi un indizio da 15 monete</li>
+    <li><strong>35 monete</strong>Rubi un indizio da 25 monete</li>
+    <li><strong>55 monete</strong>Rubi un indizio da 40 monete</li>
+  </ul>
+  <p>L'indizio viene preso a caso tra quelli di quel livello che ha il giocatore scelto. Se non ne ha, non paghi.</p>
 </section>
 
 <section id="chat">
@@ -329,7 +343,7 @@ const DATA = {
   wheelPrice: 15};
 
 // Background file name in sfondi/ (without extension) for each sub-screen
-const BACKGROUNDS = { ouija: "tavola ouija", indizi: "indizi", indizio: "indizi", chat: "indizi",
+const BACKGROUNDS = { ouija: "tavola ouija", indizi: "indizi", indizio: "indizi", chat: "indizi", ruba: "indizi",
   ruota: "ruota della fortuna", squadre: "selezione squadre" };
 
 const wheel = document.getElementById("wheel");const spinButton = document.getElementById("spin");
@@ -451,7 +465,7 @@ function route() {
     showItem(id);
     name = "dettaglio";
     group = DATA.items[id].group;
-  } else if (!["home", "ouija", "indizi", "indizio", "chat", "ruota", "squadre"].includes(name)) {
+  } else if (!["home", "ouija", "indizi", "indizio", "chat", "ruba", "ruota", "squadre"].includes(name)) {
     location.replace("#home");
     name = group = "home";
   }
