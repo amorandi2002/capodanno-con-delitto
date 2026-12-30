@@ -115,21 +115,14 @@ h2 { font-size: clamp(34px, 5vw, 72px); }
 .board a:focus-visible rect { stroke: #f5eee4; stroke-width: 4; }
 #planchette { pointer-events: none; }
 
-/* Item detail: evidence sheet */
-.sheet { clear: both; max-width: 48em; margin: 0 auto; padding: 12px 20px 14px; top: 8px; position: relative;
-  color: var(--black); background: var(--evidence); border-top: 10px solid var(--deep); box-shadow: 0 10px 34px #000; }
-.sheet::before { content: "REPERTO"; content: "REPERTO" / ""; display: block; padding-bottom: .4em;
-  border-bottom: 2px solid var(--black); font-weight: bold; letter-spacing: .4em; text-align: left; }
-#dettaglio p { max-width: 43em; margin: .5em auto; line-height: 1.4; }
-#dettaglio h2 { font-size: clamp(30px, 4vw, 56px); margin: .25em 0 0; }
-#dettaglio .big { margin: .1em auto; }
+/* Seance: a sheet folded in four that fills the screen, two pencils, candlelight over everything */
+#dettaglio .back { z-index: 3; }
+#dettaglio canvas, #pencils { position: fixed; top: 0; left: 0; width: 100%; height: 100%; }
+#blood-yes, #blood-no { opacity: 0; transition: opacity 3.5s; }
+#dettaglio.yes #blood-yes, #dettaglio.no #blood-no { opacity: .93; }
+#dettaglio::after { content: ""; position: fixed; inset: 0; z-index: 2; pointer-events: none; opacity: .75;
+  background: radial-gradient(ellipse at 34% 30%, rgba(20,4,0,0) 12%, rgba(8,2,1,.5) 60%, rgba(4,1,1,.92)); }
 .big { font-size: 2em; color: var(--red-text); font-weight: bold; text-shadow: 0 0 8px #000; }
-.sheet .big { color: var(--black); text-shadow: none; }
-/* Two crossed pencils that swing to yes or no; as tall as the screen allows, so the page does not scroll */
-#pencils { display: block; margin: 0 auto; max-width: 100%; height: clamp(200px, calc(100vh - 440px), 560px); }
-#pencils text { font: bold 58px "Segoe Print", "Bradley Hand", cursive; text-anchor: middle; fill: #2a2524; transition: fill .8s; }
-#pencils.yes .yes, #pencils.no .no { fill: var(--blood); }
-#pencils .shadow { filter: drop-shadow(4px 7px 3px rgba(0,0,0,.55)); }
 
 /* Wheel screen */
 /* The rotated wheel's square corners would otherwise make the page scroll */
@@ -156,10 +149,13 @@ h2 { font-size: clamp(34px, 5vw, 72px); }
 @media (prefers-reduced-motion: no-preference) {
   h1 { animation: neon 9s linear infinite; }
   body::after { animation: lamp 13s linear infinite; }
+  #dettaglio::after { animation: candle 11s ease-in-out infinite; }
   #home .btn:hover, #home .btn:focus-visible { animation: shake .3s linear 1; }
 }
 @keyframes neon { 0%, 61%, 63%, 66%, 88%, 91%, 100% { opacity: 1; } 62% { opacity: .55; } 64.5% { opacity: .75; } 89% { opacity: .65; } }
 @keyframes lamp { 0%, 40%, 44%, 100% { opacity: 1; } 42% { opacity: .5; } }
+@keyframes candle { 0%, 100% { opacity: .72; } 9% { opacity: .86; } 17% { opacity: .7; } 31% { opacity: .82; } 38% { opacity: .75; }
+  52% { opacity: .95; } 60% { opacity: .74; } 78% { opacity: .84; } 88% { opacity: .69; } }
 @keyframes shake { 25% { transform: translateX(-4px) rotate(-.4deg); } 50% { transform: translateX(3px) rotate(.3deg); } 75% { transform: translateX(-2px); } }
 </style>
 </head>
@@ -294,42 +290,18 @@ h2 { font-size: clamp(34px, 5vw, 72px); }
   </dialog>
 </section>
 <section id="dettaglio">
-  <a class="btn back" id="d-back" href="#home">Indietro</a>
-  <div class="sheet">
-  <h2 id="d-name"></h2>
-  <p class="big" id="d-price"></p>
-  <p id="d-effect"></p>
-  <svg id="pencils" viewBox="0 0 600 360" role="img" aria-label="Due matite incrociate tra sì e no">
-    <defs>
-      <linearGradient id="paint">
-        <stop offset="0" stop-color="#5e0c10"/><stop offset=".3" stop-color="#b8262a"/><stop offset=".34" stop-color="#8d161b"/>
-        <stop offset=".66" stop-color="#7a1216"/><stop offset=".7" stop-color="#4c080c"/><stop offset="1" stop-color="#2a0406"/>
-      </linearGradient>
-      <linearGradient id="ferrule">
-        <stop offset="0" stop-color="#6d675c"/><stop offset=".35" stop-color="#e2ddd0"/><stop offset="1" stop-color="#4a453c"/>
-      </linearGradient>
-      <!-- Pencil standing upright, centred on the origin -->
-      <g id="pencil">
-        <path d="M-8 -120 L0 -152 L8 -120 Z" fill="#d3aa77"/>
-        <path d="M-2.3 -143 L0 -152 L2.3 -143 Z" fill="#1c1a1a"/>
-        <path d="M-8 -119 Q-5.5 -126 -3 -119 Q0 -126 3 -119 Q5.5 -126 8 -119 V120 H-8 Z" fill="url(#paint)"/>
-        <rect x="-8.5" y="119" width="17" height="17" fill="url(#ferrule)"/>
-        <path d="M-8.5 124 H8.5 M-8.5 130 H8.5" stroke="#3c382f" stroke-width="1"/>
-        <path d="M-7.5 136 H7.5 V146 Q7.5 152 0 152 Q-7.5 152 -7.5 146 Z" fill="#a8685f"/>
-      </g>
-    </defs>
-    <path d="M301 6 Q297 120 300 180 T299 354 M22 182 Q180 177 300 180 T579 179" fill="none" stroke="#3a3534" stroke-width="2.2" opacity=".5"/>
-    <!-- Opposite corners say the same, so both ends of the pencil always agree -->
-    <text class="no" transform="translate(120 96) rotate(-5)">No</text>
-    <text class="yes" transform="translate(482 98) rotate(4)">Sì</text>
-    <text class="yes" transform="translate(118 306) rotate(3)">Sì</text>
-    <text class="no" transform="translate(484 304) rotate(-4)">No</text>
-    <g class="shadow"><use href="#pencil" transform="translate(300 180) rotate(90)"/></g>
-    <g class="shadow"><g transform="translate(300 180)"><use href="#pencil" id="swing"/></g></g>
+  <a class="btn back" href="#ouija">Indietro</a>
+  <canvas id="paper" aria-hidden="true"></canvas>
+  <canvas id="blood-yes" aria-hidden="true"></canvas>
+  <canvas id="blood-no" aria-hidden="true"></canvas>
+  <!-- Same units and fit as in drawSeance; the pictures are painted by script -->
+  <svg id="pencils" viewBox="-700 -500 1400 1000" role="img" aria-label="Due matite incrociate tra sì e no">
+    <g transform="translate(7 9)"><image class="shadow" x="-50" y="-370" width="100" height="740" transform="rotate(90)"/></g>
+    <image class="wooden" x="-30" y="-350" width="60" height="700" transform="rotate(90)"/>
+    <g transform="translate(17 24)"><g class="swing"><image class="shadow" x="-50" y="-370" width="100" height="740"/></g></g>
+    <g class="swing"><image class="wooden" x="-30" y="-350" width="60" height="700"/></g>
   </svg>
-  </div>
 </section>
-
 <section id="ruota">
   <header>
     <a class="btn" href="#home">Indietro</a>
@@ -369,10 +341,8 @@ h2 { font-size: clamp(34px, 5vw, 72px); }
 // ---------- DATA: edit here before the evening (wheel slices are in dati/ruota.js) ----------
 const DATA = {
   items: {
-    gruppo: { name: "Seduta di gruppo", price: 60, group: "ouija",
-      effect: "Il fantasma risponde a una sola domanda sì/no del compratore, davanti a tutti. Non si può chiedere direttamente chi è il killer o qual è l'arma. Si può comprare in colletta." },
-    singola: { name: "Seduta singola", price: 100, group: "ouija",
-      effect: "Il fantasma risponde a una sola domanda sì/no, solo al compratore. Non si può chiedere direttamente chi è il killer o qual è l'arma." }
+    gruppo: { name: "Seduta di gruppo", price: 60 },
+    singola: { name: "Seduta singola", price: 100 }
   },
   chatPrice: 20,
   wheelPrice: 15};
@@ -390,7 +360,7 @@ let spinning = false;
 let spinTimer = 0;
 let wheelName = "";     // "ruota" or "squadre"
 let slices = [];        // slices of the wheel on show
-const seance = {};      // crossed pencils: angle, speed, answer (-1 no, 0 none yet, 1 yes), old answer, start of the swing
+const seance = {};      // crossed pencils: angle, speed, goal, answer (-1 no, 0 none, 1 yes), still (sent back to the centre), start of the move
 let slice = 0;          // degrees per slice
 const openedChats = new Set();   // kept only until the page is reloaded
 const glide = { x: 300, y: 215, goalX: 300, goalY: 215, moving: false };   // planchette
@@ -456,25 +426,22 @@ function selfCheck() {
 }
 
 /*
-Fill the detail screen with one item.
+Prepare the pencils for a new question: straight up, no answer yet.
 
-param id: Key of the item in DATA.items.
 return: Nothing.
 */
-function showItem(id) {
-  const item = DATA.items[id];
-  document.getElementById("d-back").href = "#" + item.group;
-  document.getElementById("d-name").textContent = item.name;
-  document.getElementById("d-price").textContent = item.price + " monete";
-  document.getElementById("d-effect").textContent = item.effect;
+function startSeance() {
   cancelAnimationFrame(seance.frame);
-  Object.assign(seance, { angle: 0, speed: 0, answer: 0, from: 0, time: performance.now() });
+  // Done while the screen is still hidden, so the old answer is not seen fading
+  document.getElementById("dettaglio").classList.remove("yes", "no");
+  Object.assign(seance, { angle: 0, speed: 0, goal: 0, answer: 0, still: false, from: 0, heard: 0, cry: 0, time: performance.now() });
   seance.frame = requestAnimationFrame(swingPencil);
 }
 
 /*
-Move the upper pencil by one frame: it sways by itself until an answer is given, then
-trembles while the ghost draws its breath and swings to that side. Stops when the screen is left.
+Move the upper pencil by one frame. It barely stirs until an answer is given; then it
+trembles for a moment and creeps to that side, unevenly and swaying,
+in about eight seconds. Stops when the screen is left.
 
 param now: Time of this frame in milliseconds.
 return: Nothing.
@@ -482,48 +449,63 @@ return: Nothing.
 function swingPencil(now) {
   const step = Math.min(0.033, Math.max(0, (now - seance.time) / 1000));
   const t = now / 1000;
-  const waiting = seance.answer && now < seance.from;
+  const waiting = now < seance.from;
   seance.time = now;
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    seance.angle = waiting ? seance.angle : 55 * seance.answer;
+    if (!waiting) seance.angle = seance.goal = 55 * seance.answer;
   } else {
-    const sway = 2.5 * Math.sin(0.9 * t) + 1.5 * Math.sin(2.3 * t);
-    const side = waiting ? seance.old : seance.answer;
-    const shiver = waiting ? 260 * (Math.random() - 0.5) : 0;
-    // A loose spring: it overshoots, but never past the horizontal into the other answer
-    seance.speed += (6 * (55 * side + sway - seance.angle) - 2 * seance.speed + shiver) * step;
+    const left = waiting ? 0 : 55 * seance.answer - seance.goal;
+    const moving = Math.min(1, Math.abs(left) / 6);
+    // The hidden hand: it hesitates, nearly stops, then pulls again
+    const pull = 9.5 * (0.15 + 1.7 * Math.sin(0.85 * t + 1.3 * Math.sin(0.6 * t)) ** 2);
+    seance.goal += Math.sign(left) * Math.min(Math.abs(left), pull * step);
+    const sway = (seance.still ? 0 : 1.2 * Math.sin(0.8 * t) + 0.7 * Math.sin(1.9 * t))
+      + moving * (2.4 * Math.sin(5.3 * t) + 1.3 * Math.sin(8.9 * t));
+    const shiver = (waiting ? 420 : 160 * moving) * (Math.random() - 0.5);
+    seance.speed += (24 * (seance.goal + sway - seance.angle) - 2.6 * seance.speed + shiver) * step;
     seance.angle += seance.speed * step;
   }
-  document.getElementById("swing").setAttribute("transform", `rotate(${seance.angle.toFixed(2)})`);
-  const pencils = document.getElementById("pencils");
-  pencils.classList.toggle("yes", seance.angle > 35);
-  pencils.classList.toggle("no", seance.angle < -35);
-  if (document.getElementById("dettaglio").classList.contains("on")) {
-    seance.frame = requestAnimationFrame(swingPencil);
+  // The sound follows ten times a second
+  if (now - seance.heard > 100) {
+    seance.heard = now;
+    const near = Math.max(0, 1 - Math.abs(55 * seance.answer - seance.goal) / 55);
+    if (!seance.answer || near < 1) seance.cry = now + 3000;   // the cry is held for three seconds after arrival
+    let strength = 0;
+    if (seance.answer && waiting) strength = 0.15;
+    else if (seance.answer && now < seance.cry) strength = 0.25 + 0.75 * near;
+    hauntPencil(strength);
   }
+  for (const part of document.querySelectorAll("#pencils .swing")) {
+    part.setAttribute("transform", `rotate(${seance.angle.toFixed(2)})`);
+  }
+  const screen = document.getElementById("dettaglio");
+  screen.classList.toggle("yes", seance.angle > 42);
+  screen.classList.toggle("no", seance.angle < -42);
+  if (screen.classList.contains("on")) seance.frame = requestAnimationFrame(swingPencil);
 }
 
 /*
-Give the ghost's answer with the arrow keys: right is yes, left is no.
+Give the ghost's answer with the arrow keys: right is yes, left is no, up or down sends
+the pencil back to the centre, where it lies still.
 Nothing on the screen mentions the keys, so the players do not know.
 
 param event: Key pressed anywhere on the page.
 return: Nothing.
 */
 function answerSeance(event) {
-  const side = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
-  if (!side || event.altKey || event.ctrlKey || event.metaKey) return;   // Alt + arrow is the browser's "back"
+  const side = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: 0, ArrowDown: 0 }[event.key];
+  if (side === undefined || event.altKey || event.ctrlKey || event.metaKey) return;   // Alt + arrow is the browser's "back"
   if (!document.getElementById("dettaglio").classList.contains("on")) return;
   event.preventDefault();
+  if (!side) {
+    Object.assign(seance, { answer: 0, still: true, from: 0 });
+    return;
+  }
   if (side === seance.answer) return;
-  // 1250 ms is the breath in playGhost: the pencil leaves with the blow
-  Object.assign(seance, { old: seance.answer, answer: side, from: performance.now() + 1250 });
+  // It trembles for a moment before it leaves
+  Object.assign(seance, { answer: side, still: false, from: performance.now() + 1250 });
   wakeAudio();
-  if (!audio) return;
-  playGhost();
-  setTimeout(hauntBoard, 3000, 0);
 }
-
 /*
 Show the background photo of a screen. Every extension is listed as a layer,
 and the browser simply skips the files that do not exist.
@@ -553,9 +535,8 @@ function route() {
   let group = name;
   const id = name.startsWith("item-") ? name.slice(5) : "";
   if (Object.prototype.hasOwnProperty.call(DATA.items, id)) {
-    showItem(id);
+    startSeance();
     name = "dettaglio";
-    group = DATA.items[id].group;
   } else if (!["home", "ouija", "indizi", "indizio", "chat", "ruba", "ruota", "squadre"].includes(name)) {
     location.replace("#home");
     name = group = "home";
@@ -571,6 +552,10 @@ function route() {
   window.scrollTo(0, 0);
   drawTapes();
   drawBoard();
+  // Painting takes about a second: do it while the board is on show, before a seance is chosen
+  if (name === "ouija") setTimeout(drawSeance, 300);
+  if (name === "dettaglio") drawSeance();
+  leavePencil();
 }
 
 /*
@@ -763,6 +748,7 @@ function setupBoard() {
     labels[1].textContent = item.price + " monete";
   }
   paintPlanchette();
+  paintPencils();
   movePlanchette(300, 215, null);
   document.getElementById("ouija").addEventListener("pointermove", followPointer);
   board.addEventListener("focusin", followPointer);
@@ -1158,16 +1144,19 @@ function prepareGhost() {
 }
 
 /*
-Start the haunting, silent at first: moaning draughts and whispers in a large room.
+Make a haunting, silent at first: moaning draughts and whispers in a large room.
 Draughts are noise ringing in narrow bands that drift and never form a melody.
 
-return: Nothing.
+param voices: Draughts, each [frequency in Hz, loudness, position -1 to 1, sharpness].
+param breath: Loudness of the whispers.
+return: { level, sources, room, filters, strength }.
 */
-function startGhost() {
+function makeHaunting(voices, breath) {
   prepareGhost();
   const level = audio.createGain();
   const room = audio.createConvolver();
   const sources = [];
+  const filters = [];
   level.gain.value = 0;
   room.buffer = ghostParts.room;
   room.connect(level).connect(audio.destination);
@@ -1217,19 +1206,29 @@ function startGhost() {
     source.connect(filter).connect(gain).connect(place).connect(room);
     source.start(0, Math.random() * buffer.duration);
     sources.push(source);
+    filters.push(filter);
   }
 
-  for (const [frequency, volume, side] of [[92, 5, 0], [139, 4, -0.4], [196, 3.4, 0.5], [277, 3, -0.7], [311, 2.6, 0.7],
-    [466, 1.6, -0.2], [739, 1, 0.3]]) {
-    haunt(ghostParts.noise, frequency, 38, volume, side);
+  for (const [frequency, volume, side, sharpness] of voices) {
+    haunt(ghostParts.noise, frequency, sharpness, volume, side);
   }
   // Three mouth resonances on each side turn the breath into a whisper
   for (const side of [-0.85, 0.85]) {
     for (const [frequency, volume] of [[720, 1], [1500, 1.2], [2900, 0.8]]) {
-      haunt(ghostParts.whisper, frequency * (1 + 0.12 * side), 5, volume, side);
+      haunt(ghostParts.whisper, frequency * (1 + 0.12 * side), 5, volume * breath, side);
     }
   }
-  ghost = { level, sources, room };
+  return { level, sources, room, filters, strength: 0 };
+}
+
+/*
+Start the ghosts of the Ouija board.
+
+return: Nothing.
+*/
+function startGhost() {
+  ghost = makeHaunting([[92, 5, 0, 38], [139, 4, -0.4, 38], [196, 3.4, 0.5, 38], [277, 3, -0.7, 38], [311, 2.6, 0.7, 38],
+    [466, 1.6, -0.2, 38], [739, 1, 0.3, 38]], 1);
 }
 
 /*
@@ -1294,6 +1293,45 @@ function leaveGhost() {
   old.level.gain.setTargetAtTime(0, now + (chosen ? 1.3 : 0), chosen ? 1.1 : 0.25);
   for (const source of old.sources) source.stop(now + 8);
   setTimeout(() => old.level.disconnect(), 9000);
+}
+
+let wail = null;           // the haunting that follows the pencil
+
+/*
+Make the ghosts of the seance follow the pencil: a faint stir while it trembles, louder and
+higher the nearer it gets to the answer, a held cry on arrival, then a slow end.
+
+param strength: 0 is silence, 1 is on the answer.
+return: Nothing.
+*/
+function hauntPencil(strength) {
+  if (!audio || audio.state !== "running" || (!wail && !strength)) return;
+  // Kin to the ghosts of the board, but thin and glassy: neighbouring notes that grate on each other
+  if (!wail) {
+    wail = makeHaunting([[58, 7, 0, 30], [87, 5, 0.2, 30], [415, 5, -0.6, 90], [440, 5, 0.6, 90], [466, 4.4, -0.2, 90],
+      [622, 3.4, 0.4, 90], [659, 3.2, -0.8, 90], [932, 2, 0.8, 90], [1245, 1.3, 0, 90]], 0.55);
+  }
+  const now = audio.currentTime;
+  wail.level.gain.setTargetAtTime(strength, now, strength > wail.strength ? 0.35 : 1.6);
+  for (const filter of wail.filters) {
+    if (filter.frequency.value > 300) filter.detune.setTargetAtTime(700 * strength, now, 0.8);
+  }
+  wail.strength = strength;
+}
+
+/*
+Send the ghosts of the pencil away when the seance is left.
+
+return: Nothing.
+*/
+function leavePencil() {
+  if (!wail || location.hash.startsWith("#item-")) return;
+  const old = wail;
+  wail = null;
+  old.level.gain.cancelScheduledValues(audio.currentTime);
+  old.level.gain.setTargetAtTime(0, audio.currentTime, 0.4);
+  for (const source of old.sources) source.stop(audio.currentTime + 4);
+  setTimeout(() => old.level.disconnect(), 5000);
 }
 /*
 Find when each peg passes the flapper, following the same curve as the CSS transition.
@@ -1643,6 +1681,281 @@ function paintPlanchette() {
   }
   context.putImageData(image, 0, 0);
   planchette.querySelector("image").setAttribute("href", canvas.toDataURL());
+}
+
+
+// ---------- Seance: a sheet folded in four on a dark table, two old pencils ----------
+
+// Hand-drawn strokes of the two words, about 75 x 60 units
+const WORDS = {
+  yes: ["M31 9 C12 -7 -5 13 13 28 C35 43 25 67 1 55", "M50 27 C48 38 47 48 49 59", "M40 1 L54 13"],
+  no: ["M1 60 L4 3 L33 59 L36 -1", "M63 29 C45 27 42 58 58 60 C75 59 76 33 59 28"]
+};
+// Opposite corners say the same, so both ends of the pencil always agree
+const CORNERS = [["no", -1, -1], ["yes", 1, -1], ["yes", -1, 1], ["no", 1, 1]];
+
+/*
+Scribble the words of one answer on a canvas, going over every stroke several times.
+
+param context: 2D context whose units are those of the scene, origin in the centre.
+param word: "yes" or "no".
+param thick: Line width.
+param colour: Stroke colour.
+param passes: How many times each stroke is drawn.
+return: Nothing.
+*/
+function scribble(context, word, thick, colour, passes) {
+  const random = seededRandom(word === "yes" ? 41 : 43);
+  context.strokeStyle = colour;
+  context.lineCap = context.lineJoin = "round";
+  for (const [name, sideX, sideY] of CORNERS) {
+    if (name !== word) continue;
+    for (let pass = 0; pass < passes; pass++) {
+      context.save();
+      context.translate(sideX * 430 - 95, sideY * 250 - 75 + 12 * sideX);
+      context.rotate(-0.05 * sideX * sideY + (random() - 0.5) * 0.035);
+      context.translate((random() - 0.5) * 6, (random() - 0.5) * 6);
+      context.scale(2.6, 2.6);
+      context.lineWidth = (thick * (0.7 + 0.5 * random())) / 2.6;
+      for (const stroke of WORDS[word]) context.stroke(new Path2D(stroke));
+      context.restore();
+    }
+  }
+}
+
+/*
+Paint the seance screen: table, crumpled sheet with its folds, charcoal words, and on two
+separate canvases the same words in blood. Painted again only when the size changes.
+
+return: Nothing.
+*/
+function drawSeance() {
+  const canvas = document.getElementById("paper");
+  // The canvas fills the window; its own size is not known while the screen is hidden
+  const ratio = Math.min(window.devicePixelRatio || 1, 1600 / innerWidth);
+  const width = Math.round(innerWidth * ratio);
+  const height = Math.round(innerHeight * ratio);
+  if (canvas.drawnSize === width + "x" + height) return;
+  canvas.drawnSize = width + "x" + height;
+  const scale = Math.min(width / 1400, height / 1000);   // same fit as the viewBox of the pencils
+
+  /*
+  Size a canvas and move its origin to the centre of the scene.
+
+  param target: Canvas element.
+  return: Its 2D context, in scene units.
+  */
+  function prepare(target) {
+    target.width = width;
+    target.height = height;
+    const context = target.getContext("2d");
+    context.setTransform(scale, 0, 0, scale, width / 2, height / 2);
+    return context;
+  }
+
+  const unit = 1 / scale;
+  const noise = noiseField(61);
+  for (const word of ["yes", "no"]) {
+    const blood = prepare(document.getElementById("blood-" + word));
+    const random = seededRandom(word === "yes" ? 7 : 8);
+    scribble(blood, word, 13, "#7c0a10", 5);
+    // Runs that start where the strokes end
+    blood.strokeStyle = blood.fillStyle = "#7c0a10";
+    for (const [name, sideX, sideY] of CORNERS) {
+      if (name !== word) continue;
+      for (const [u, v] of word === "yes" ? [[8, 57], [20, 50], [49, 59]] : [[1, 60], [33, 59], [53, 59], [66, 56]]) {
+        const x = sideX * 430 - 95 + 2.6 * u;
+        const y = sideY * 250 - 75 + 12 * sideX + 2.6 * v;
+        const long = 25 + 85 * random();
+        blood.lineWidth = 3.4 + 1.6 * random();
+        blood.beginPath();
+        blood.moveTo(x, y - 4);
+        blood.quadraticCurveTo(x + 3 * random(), y + long / 2, x + 1, y + long);
+        blood.stroke();
+        blood.beginPath();
+        blood.ellipse(x + 1, y + long, 3.9, 6, 0, 0, 2 * Math.PI);
+        blood.fill();
+      }
+    }
+    // Soaked into the paper: thin and patchy here, thick and nearly black there
+    const wet = blood.getImageData(0, 0, width, height);
+    for (let k = 3; k < wet.data.length; k += 4) {
+      if (!wet.data[k]) continue;
+      const x = ((k >> 2) % width) * unit;
+      const y = Math.floor((k >> 2) / width) * unit;
+      const thick = 0.6 * noise(x * 0.05, y * 0.05) + 0.4 * noise(x * 0.35, y * 0.35);
+      const dark = 1.35 - 0.95 * thick;
+      for (let c = 1; c < 4; c++) wet.data[k - c] *= dark;
+      wet.data[k] *= Math.min(1, 0.45 + 1.3 * thick);
+    }
+    blood.putImageData(wet, 0, 0);
+  }
+  // The charcoal is drawn plainly first; the grain of the paper then breaks it up
+  const drawing = prepare(document.createElement("canvas"));
+  scribble(drawing, "yes", 11, "#000", 4);
+  scribble(drawing, "no", 11, "#000", 4);
+  drawing.lineWidth = 4;
+  for (const line of ["M3 -405 C-5 -200 5 -90 0 0 S-4 240 4 408", "M-690 5 C-420 -6 -180 5 0 0 S420 7 692 -4"]) {
+    drawing.stroke(new Path2D(line));
+  }
+  const ink = drawing.getImageData(0, 0, width, height).data;
+
+  const halfX = Math.min(width * unit / 2 - 50, 790);
+  const halfY = Math.min(height * unit / 2 - 38, 800);
+  const relief = new Float32Array(width * height);
+  const inset = new Float32Array(width * height);   // distance inside the torn edge of the sheet
+  for (let j = 0; j < height; j++) {
+    for (let i = 0; i < width; i++) {
+      const x = (i - width / 2) * unit;
+      const y = (j - height / 2) * unit;
+      const k = j * width + i;
+      const torn = 26 * noise(x * 0.012 + 50, y * 0.012 + 50) + 9 * noise(x * 0.07, y * 0.07);
+      const inside = Math.min(halfX - Math.abs(x + 0.012 * y), halfY - Math.abs(y - 0.012 * x)) - torn;
+      inset[k] = inside;
+      if (inside < 0) {
+        relief[k] = 2.2 * noise(x * 0.012, y * 0.3) + 1.2 * noise(x * 0.05, y * 0.9);
+        continue;
+      }
+      const foldX = Math.abs(x + 7 * noise(y * 0.012, 3) - 3.5);
+      const foldY = Math.abs(y + 7 * noise(x * 0.012, 9) - 3.5);
+      relief[k] = 7 * Math.abs(2 * noise(x * 0.0055 + 8, y * 0.0065) - 1) + 3 * Math.abs(2 * noise(x * 0.017, y * 0.015) - 1)
+        + 0.9 * noise(x * 0.09, y * 0.09) + 0.55 * noise(x * 0.42, y * 0.42)
+        + 13 * Math.exp(-foldX / 75) + 11 * Math.exp(-foldY / 70)
+        - 1.6 * Math.exp(-((foldX / 2.4) ** 2)) - 1.6 * Math.exp(-((foldY / 2.4) ** 2));
+    }
+  }
+  const image = new ImageData(width, height);
+  for (let j = 0; j < height; j++) {
+    for (let i = 0; i < width; i++) {
+      const k = j * width + i;
+      const x = (i - width / 2) * unit;
+      const y = (j - height / 2) * unit;
+      const dx = (relief[k + (i < width - 1 ? 1 : 0)] - relief[k - (i > 0 ? 1 : 0)]) / (2 * unit);
+      const dy = (relief[j < height - 1 ? k + width : k] - relief[j > 0 ? k - width : k]) / (2 * unit);
+      const cover = Math.min(1, Math.max(0, inset[k] * scale + 0.5));
+      const slope = cover > 0 && cover < 1 ? 0 : 1;   // the step at the edge is not a slope
+      const diffuse = Math.max(0, (0.5 * dx * slope + 0.52 * dy * slope + 0.7) / Math.hypot(dx * slope, dy * slope, 1));
+      // One candle beyond the upper left corner
+      const candle = 0.3 + 0.86 * Math.exp(-(((x + 330) / 900) ** 2) - ((y + 260) / 640) ** 2);
+      const shade = (0.12 + 1.27 * diffuse) * candle;
+      let r = 0;
+      let g = 0;
+      let b = 0;
+      if (cover < 1) {
+        const plank = 0.4 + 0.6 * noise(x * 0.006, y * 0.09);
+        const shadow = 1 - 0.8 * Math.exp(inset[k] / 30);
+        r = 62 * plank * shadow;
+        g = 41 * plank * shadow;
+        b = 29 * plank * shadow;
+      }
+      if (cover > 0) {
+        const age = Math.min(1, 0.75 * Math.exp(-inset[k] / 95) + 0.55 * Math.max(0, noise(x * 0.004 + 30, y * 0.005) - 0.45)
+          + 2.2 * Math.max(0, noise(x * 0.045, y * 0.045 + 70) - 0.83) + 0.12 * noise(x * 0.3, y * 0.3));
+        const burnt = Math.min(1, 1.25 * Math.exp(-inset[k] / (7 + 16 * noise(x * 0.01, y * 0.01 + 20))));
+        const grain = 0.55 * noise(x * 0.42, y * 0.42) + 0.45 * noise(x * 0.16 + 5, y * 0.16);
+        const coal = (ink[k * 4 + 3] / 255) * Math.min(0.93, Math.max(0, (grain - 0.16) * 3));
+        const keep = (1 - burnt) * (1 - coal);
+        r = r * (1 - cover) + cover * ((216 - 88 * age) * keep + 25 * (1 - keep));
+        g = g * (1 - cover) + cover * ((198 - 106 * age) * keep + 21 * (1 - keep));
+        b = b * (1 - cover) + cover * ((160 - 108 * age) * keep + 19 * (1 - keep));
+      }
+      image.data[k * 4] = r * shade * 1.04;
+      image.data[k * 4 + 1] = g * shade * 0.97;
+      image.data[k * 4 + 2] = b * shade * 0.86;
+      image.data[k * 4 + 3] = 255;
+    }
+  }
+  prepare(canvas).putImageData(image, 0, 0);
+}
+
+/*
+Paint one old pencil, standing upright with the tip on top, and its blurred shadow, and
+give them to the images on the seance screen. Lit from the left, so that the lying pencil,
+which is the same picture turned clockwise, is lit from above.
+
+return: Nothing.
+*/
+function paintPencils() {
+  const scale = 2;   // canvas pixels per scene unit
+  const width = 60 * scale;
+  const height = 700 * scale;
+  const noise = noiseField(77);
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const context = canvas.getContext("2d");
+  const image = context.createImageData(width, height);
+  for (let j = 0; j < height; j++) {
+    for (let i = 0; i < width; i++) {
+      const x = (i + 0.5) / scale - 30;
+      const y = (j + 0.5) / scale - 350;
+      const side = Math.abs(x);
+      const cone = y < -262;
+      const ferrule = y > 262 && y <= 304;
+      const rubber = y > 304;
+      let half = 18;
+      if (cone) half = Math.min(18, 1.6 + (y + 338) * 0.232);
+      if (ferrule) half = 18.6 + 0.7 * Math.sin((y - 262) * 0.75);
+      if (rubber) half = 17 * Math.sqrt(Math.max(0, 1 - Math.max(0, (y - 326) / 13) ** 2));
+      const cover = y < -338 || y > 339 ? 0 : Math.min(1, Math.max(0, (half - side) * scale + 0.5));
+      if (!cover) continue;
+      // Paint ends in one scallop on each of the three visible faces
+      const face = side < 9 ? side / 9 : (side - 13.5) / 4.5;
+      const painted = !ferrule && !rubber && y > -257 + 15 * face * face + 2.5 * noise(x * 0.5, 1);
+      // Round parts turn smoothly away from the light, the painted body has flat faces
+      let turn = Math.max(-1, Math.min(1, x / Math.max(1, half)));
+      if (painted) {
+        const edge = Math.min(1, Math.max(0, (side - 7.8) / 2.4));
+        turn = Math.sign(x) * (0.66 * edge * edge * (3 - 2 * edge) + 0.25 * Math.max(0, (side - 15.5) / 2.5));
+      }
+      const up = Math.sqrt(Math.max(0, 1 - turn * turn));
+      const diffuse = Math.max(0, -0.62 * turn + 0.72 * up);
+      let shine = Math.max(0, -0.42 * turn + 0.9 * up) ** 26;
+      let colour;
+      if (painted) {
+        // Old lacquer: scratched along its length, chipped on the edges down to the wood
+        const wear = noise(x * 0.35, y * 0.05) * 0.6 + noise(x * 0.9, y * 0.3) * 0.4;
+        const corner = Math.exp(-(((side - 9) / 1.8) ** 2)) + Math.exp(-(((side - 18) / 2) ** 2));
+        const bite = Math.max(0, (y - 150) / 112) * 0.09;   // chewed near the end
+        const chip = Math.min(1, Math.max(0, (wear + 0.13 * corner + bite - 0.8) * 14));
+        const tone = 0.72 + 0.5 * noise(x * 0.7, y * 0.02);
+        colour = [118 * tone, 20 * tone, 20 * tone].map((c, n) => c + ([150, 112, 72][n] - c) * chip);
+        shine *= 62 * (1 - chip) * (0.35 + noise(x * 0.4 + 9, y * 0.03));
+        // Rest of a gold stripe before the metal
+        if (y > 236 && y < 245 && noise(x * 0.4, y * 0.4 + 30) > 0.34) colour = [158, 122, 58];
+      } else if (ferrule) {
+        const rust = Math.max(0, noise(x * 0.16, y * 0.16) - 0.42) * 1.5;
+        colour = [146 - 40 * rust, 134 - 70 * rust, 112 - 82 * rust].map((c) => c * (0.78 + 0.22 * Math.cos((y - 262) * 0.75)));
+        shine *= 120 * (1 - rust);
+      } else if (rubber) {
+        const dirt = 0.62 + 0.4 * noise(x * 0.2, y * 0.2) - 0.35 * Math.max(0, (y - 326) / 13);
+        colour = [150 * dirt, 92 * dirt, 82 * dirt];
+        shine = 0;
+      } else if (y < -306 + 3 * noise(x * 0.5, 7)) {
+        const lead = 0.7 + 0.5 * noise(x * 1.2, y * 0.2);
+        colour = [44 * lead, 43 * lead, 45 * lead];
+        shine *= 60;
+      } else {
+        // Bare wood, cut with a knife: long grain and a few facets
+        const grain = 0.7 + 0.35 * noise(x * 0.6 + 3, y * 0.035) + 0.12 * noise(x * 0.15, y * 0.09 + 6);
+        colour = [184 * grain, 138 * grain, 88 * grain];
+        shine *= 8;
+      }
+      const shade = 0.2 + 1.02 * diffuse;
+      const k = (j * width + i) * 4;
+      for (let c = 0; c < 3; c++) image.data[k + c] = colour[c] * shade + shine * (1 - 0.08 * c);
+      image.data[k + 3] = 255 * cover;
+    }
+  }
+  context.putImageData(image, 0, 0);
+  const shadow = document.createElement("canvas");
+  shadow.width = width + 80;
+  shadow.height = height + 80;
+  const dark = shadow.getContext("2d");
+  dark.filter = "brightness(0) blur(9px)";
+  dark.drawImage(canvas, 40, 40);
+  for (const pencil of document.querySelectorAll("#pencils .wooden")) pencil.setAttribute("href", canvas.toDataURL());
+  for (const pencil of document.querySelectorAll("#pencils .shadow")) pencil.setAttribute("href", shadow.toDataURL());
 }
 
 // ---------- Blood: a fragment shader draws it, the script below moves the drips ----------
@@ -2562,6 +2875,9 @@ window.addEventListener("hashchange", leaveGhost);
 window.addEventListener("hashchange", route);
 window.addEventListener("resize", drawTapes);
 window.addEventListener("resize", drawBoard);
+window.addEventListener("resize", () => {
+  if (document.getElementById("dettaglio").classList.contains("on")) drawSeance();
+});
 window.addEventListener("resize", drawWheel);
 route();
 startBlood();
