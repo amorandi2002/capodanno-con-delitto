@@ -1,3 +1,14 @@
 # Game secrets and notes: every .md stays on this computer, except the README
 *.md
 !README.md
+
+# Eccezioni: istruzioni per Claude e skill vanno nella repo
+!CLAUDE.md
+!.claude/skills/**/SKILL.md
+# impostazioni personali di Claude Code
+.claude/settings.local.json
+
+# Segreti della partita: restano solo sul computer del master
+dati/nomi.js
+dati/Oggetti e ruoli.md
+chat/
